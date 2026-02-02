@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Голос-арт</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/addons/p5.sound.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+    #instructions {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: white;
+      background: rgba(0,0,0,0.6);
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 300px;
+      font-size: 14px;
+    }
+    #saveBtn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      background: #ff4d94;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div id="instructions">
+    🎤 Говори или пой!<br>
+    Твой голос рисует свет!
+  </div>
+  <button id="saveBtn">СОХРАНИТЬ АРТ</button>
+
+  <script>
+    let mic;
+    let graphics;
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      colorMode(HSB, 255);
+      graphics = createGraphics(width, height);
+      graphics.colorMode(HSB, 255);
+
+      // Запрос микрофона
+      mic = new p5.AudioIn();
+      mic.start(() => {
+        console.log("Микрофон подключён");
+      }, () => {
+        alert("Нужен доступ к микрофону! Разрешите и обновите страницу.");
+      });
+    }
+
+    function draw() {
+      if (!mic) return;
+
+      const vol = mic.getLevel();
+      graphics.blendMode(ADD);
+      graphics.fill(map(vol, 0, 0.2, 0, 255), 200, 255, 30);
+      graphics.noStroke();
+
+      // Рисуем круг в центре, размер зависит от громкости
+      const size = vol * 300 + 10;
+      graphics.ellipse(width / 2, height / 2, size, size);
+
+      // Добавляем движение
+      graphics.push();
+      graphics.translate(width / 2, height / 2);
+      graphics.rotate(frameCount * 0.02);
+      graphics.fill(255 - map(vol, 0, 0.2, 0, 255), 200, 255, 20);
+      graphics.rect(-size/2, -size/2, size, size);
+      graphics.pop();
+
+      image(graphics, 0, 0);
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+      graphics = createGraphics(width, height);
+      graphics.colorMode(HSB, 255);
+    }
+
+    document.getElementById('saveBtn').onclick = () => {
+      save('golos-art.png');
+    };
+  </script>
+</body>
+</html>
